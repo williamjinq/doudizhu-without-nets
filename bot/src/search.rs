@@ -77,6 +77,8 @@ pub struct Public {
     pub history: Vec<CardCounts>,
     /// Diagnosis only (measures how much perfect guessing would be worth). Never set in real play.
     pub peek: Option<[CardCounts; 3]>,
+    /// Moves this decision may not use, for experiments that force the bot to follow some advice.
+    pub ban: Vec<CardCounts>,
 }
 
 fn goes_out(h: &CardCounts, last: &CardCounts) -> bool {
@@ -267,6 +269,7 @@ pub fn search(p: &Public, w: &[f64], bw: &[f64], pw: &[f64], c: &Cfg, seed: u64)
     }
     let v = View { me: p.me, hand: p.hand, pool, left, last: st.last, last_seat: st.last_seat, bottom: st.bottom, open: None };
     let mut sc = scored(&v, w);
+    if sc.iter().any(|x| !p.ban.contains(&x.1)) { sc.retain(|x| x.0 >= 1e7 || !p.ban.contains(&x.1)); }
     sc.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
     if sc.len() == 1 || c.worlds == 0 || sc[0].0 >= 1e7 { return sc[0].1; }
     let pass = sc.iter().position(|x| total_cards(&x.1) == 0);

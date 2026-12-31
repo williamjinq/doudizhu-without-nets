@@ -28,7 +28,7 @@ fn play(hands: [CardCounts; 3], bottom: CardCounts, w: [&[f64]; 3], c: [Option<C
     loop {
         let m = match &c[s.me] {
             None => { let mut v = s.view(); if open { v.open = Some(s.hands); } choose(&v, w[s.me]) }
-            Some(c) => search(&Public { me: s.me, hand: s.hands[s.me], bottom, history: history.clone(), peek: None }, w[s.me], w[s.me], w[s.me], c, seed + history.len() as u64),
+            Some(c) => search(&Public { me: s.me, hand: s.hands[s.me], bottom, history: history.clone(), peek: None, ban: Vec::new() }, w[s.me], w[s.me], w[s.me], c, seed + history.len() as u64),
         };
         history.push(m);
         if let Some(x) = s.step(&m) { return (x == 0, s.bombs); }
@@ -37,10 +37,12 @@ fn play(hands: [CardCounts; 3], bottom: CardCounts, w: [&[f64]; 3], c: [Option<C
 
 /// Search bot. Takes own hand, the revealed bottom cards and the public move list, nothing else.
 #[pyfunction]
-fn act_search(py: Python<'_>, me: usize, hand: Vec<u8>, bottom: Vec<u8>, history: Vec<Vec<u8>>, c: CfgT, seed: u64, w: Option<Vec<f64>>, bw: Option<Vec<f64>>, pw: Option<Vec<f64>>, peek: Option<[Vec<u8>; 3]>) -> PyResult<Vec<u8>> {
+#[pyo3(signature = (me, hand, bottom, history, c, seed, w=None, bw=None, pw=None, peek=None, ban=None))]
+fn act_search(py: Python<'_>, me: usize, hand: Vec<u8>, bottom: Vec<u8>, history: Vec<Vec<u8>>, c: CfgT, seed: u64, w: Option<Vec<f64>>, bw: Option<Vec<f64>>, pw: Option<Vec<f64>>, peek: Option<[Vec<u8>; 3]>, ban: Option<Vec<Vec<u8>>>) -> PyResult<Vec<u8>> {
     let k = |x: &Vec<u8>| env_vec_to_counts(x).map_err(PyValueError::new_err);
     let p = Public { me, hand: k(&hand)?, bottom: k(&bottom)?, history: history.iter().map(k).collect::<PyResult<_>>()?,
-        peek: match &peek { None => None, Some(h) => Some([k(&h[0])?, k(&h[1])?, k(&h[2])?]) } };
+        peek: match &peek { None => None, Some(h) => Some([k(&h[0])?, k(&h[1])?, k(&h[2])?]) },
+        ban: ban.unwrap_or_default().iter().map(k).collect::<PyResult<_>>()? };
     Ok(counts_to_env_vec(&py.allow_threads(|| search(&p, w.as_deref().unwrap_or(&DEFAULT), bw.as_deref().unwrap_or(&DEFAULT), pw.as_deref().unwrap_or(&DEFAULT), &cfg(c), seed))))
 }
 
@@ -87,7 +89,7 @@ fn record(py: Python<'_>, w: Vec<f64>, bw: Vec<f64>, c: CfgT, deals: u64, seed: 
         let mut s = State::new(h, bottom);
         let mut hist = Vec::new();
         loop {
-            let m = search(&Public { me: s.me, hand: s.hands[s.me], bottom, history: hist.clone(), peek: None }, &w, &bw, &bw, &c, i * 1000 + hist.len() as u64);
+            let m = search(&Public { me: s.me, hand: s.hands[s.me], bottom, history: hist.clone(), peek: None, ban: Vec::new() }, &w, &bw, &bw, &c, i * 1000 + hist.len() as u64);
             hist.push(m);
             if s.step(&m).is_some() { break; }
         }

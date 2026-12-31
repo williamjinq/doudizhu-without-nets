@@ -96,6 +96,31 @@ these as upper estimates.
 The habits below come from 800 games of the search bot against itself (`arena/behavior.py`). They show how a bot that
 beats DouZero plays, not proof of the best way to play.
 
+### We made the winner follow common advice
+
+Most of what the bot taught itself, regular players already know. So we looked for table advice it keeps breaking, forced it
+to obey, and replayed the same deals against DouZero-ADP: 3,000 games per row, `arena/obey.py`. The bot thinks for a fixed,
+smaller amount here, so its free win rate is 54.1%, not 55.7%.
+
+| Forced to obey | Win rate change | As landlord | As farmers |
+|---|---|---|---|
+| Don't split a pair to win a single | **-3.2 ± 1.1** | -4.2 ± 1.5 | -2.2 ± 1.5 |
+| If you can win a pair, win it | **-1.8 ± 0.9** | -2.7 ± 1.2 | -0.9 ± 1.4 |
+| Answer with your smallest loose single that wins | -0.1 ± 0.6 | +0.1 ± 0.5 | -0.3 ± 1.0 |
+| Lead your lowest loose single, not a higher one | -0.0 ± 1.2 | +0.3 ± 1.4 | -0.4 ± 1.9 |
+| All four | **-4.3 ± 1.4** | -5.5 ± 2.0 | -3.1 ± 2.1 |
+
+**Protecting your pairs is the expensive habit.** When only a split pair (or a bomb) can win the trick, the bot splits 61% of
+the time (n=947). It is not a last resort: with 11 or more cards left in the closest enemy's hand it still splits 63%. Nor is
+it only about 2s, which are 39% of the splits. Holding 5 6 6 7 7 8 8 9 10 J J Q K K A A and a 4, facing a single 4, it broke the
+jacks. Our reading is that a tidy hand is worth less than the lead, but the experiment shows the price, not the reason.
+
+**It lets pairs go, too.** It passes on 23% of the enemy pairs it could beat without a bomb (n=1,958), and doing so pays.
+
+**Which small single goes first hardly matters.** The bot ignores "lowest first" 63% of the time (n=1,065), yet obeying costs nothing
+we can measure. One good theory is that a higher lead stops the landlord from slipping out a low card. We tested the farmer
+just before the landlord alone: -0.7 ± 1.3 in farmer games. That leans the right way but is well within noise.
+
 ### Don't count your cards, count the leads you still have to win
 
 Beginners look at how many cards are left. The code asks how many times it must win the lead back. Every group costs one
@@ -204,6 +229,7 @@ Needs macOS or Linux, Rust, [uv](https://docs.astral.sh/uv/), git and curl. Only
 .venv/bin/python arena/arena.py search douzero-adp --deals 50 --seed x  # 100 games
 .venv/bin/python arena/ablate.py                                        # switch ideas off
 .venv/bin/python arena/behavior.py                                      # count habits
+WORKERS=12 .venv/bin/python arena/obey.py 1500 obey1 obey.jsonl        # force common advice (100 min on 12 cores)
 ```
 
 The headline match is `arena.py search douzero-adp --deals 5000 --seed final-v3` and takes hours. Results can differ

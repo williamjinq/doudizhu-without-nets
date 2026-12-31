@@ -43,10 +43,11 @@ class Search:
 
     def new_game(self, deal): self.bottom = list(deal["three_landlord_cards"])  # shown to everyone
     def peek(self, s): return None
+    def ban(self, s): return None
 
     def act(self, s):
         return list(self.bot.act_search(SEATS.index(s.player_position), s.player_hand_cards, self.bottom,
-                                        s.card_play_action_seq, self.c, random.getrandbits(40), self.w, self.bw, self.pw, self.peek(s)))
+                                        s.card_play_action_seq, self.c, random.getrandbits(40), self.w, self.bw, self.pw, self.peek(s), self.ban(s)))
 
 
 class Cheat(Search):
