@@ -1,0 +1,6 @@
+vendor/
+weights/
+.venv/
+target/
+__pycache__/
+*.so
