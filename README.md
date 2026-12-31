@@ -2,8 +2,8 @@
 
 English | [中文](README.zh-CN.md)
 
-It started with a question. Jiayi Weng's [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)
-argues that a coding agent, rewriting a program over and over, can replace a trained network. So: could plain code beat
+It started with a question, inspired by the blog post
+[Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/), which argues that a coding agent, rewriting a program over and over, can replace a trained network. So: could plain code beat
 the AI everyone measures against in DouDizhu (斗地主), China's three-player card game of one landlord against two farmers?
 
 The first version won 41% of its games against [DouZero](https://github.com/kwai/DouZero). The last one won 56% of

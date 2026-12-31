@@ -2,8 +2,8 @@
 
 [English](README.md) | 中文
 
-事情从一个问题开始。翁家翌写了篇 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)，
-说让 coding agent 一遍遍改程序，可以代替训练神经网络。那斗地主行不行？能不能只靠代码，打赢大家都拿来当标杆的 DouZero？
+事情从一个问题开始，灵感来自博客 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)。
+文章说，让 coding agent 一遍遍改程序，可以代替训练神经网络。那斗地主行不行？能不能只靠代码，打赢大家都拿来当标杆的 DouZero？
 
 第一版对 [DouZero](https://github.com/kwai/DouZero) 的胜率是 41%，最后一版打了 1 万局，胜率 56%。
 下面是中间发生的事，以及代码能告诉你、神经网络说不出来的那些打牌道理。
