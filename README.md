@@ -191,25 +191,47 @@ tot += if i < cap && *x > 0.0 { x * (1.0 - self.w[8]) } else { *x };      // car
 With a triple and a single, the kicker is a 3 to 7 in 63% of cases. Across 1,136 triples it was a 2 or a joker 0.6% of the
 time.
 
-### The unsolved one: when do you play your straight?
+### When do you play your straight?
 
 While we were still losing, we checked our moves against DouZero's estimates. It kept saying: lead the straight, you are
 too slow. So we paid the rules bot extra for leading straights. It got worse at all four strengths we tried, from about
 41% to 37-38%. **Copying one move of a stronger player doesn't help if you can't play the moves that follow.**
 
-Then we became the stronger player, and asked again. Same positions, holding the lead and a straight
-(`arena/straights.py`):
+Then we became the stronger player, and still disagreed. Holding the lead and a straight (`arena/straights.py`, n=2,518),
+DouZero leads it 57% of the time and our search bot 27%. Is DouZero too eager, or do we have a blind spot? We forced the
+search bot to follow different policies and replayed the same deals against DouZero-ADP, 3,000 games per row:
 
-| Cards in hand | Rules bot | Search bot | DouZero-ADP |
+| Policy | Win rate change | As landlord | As farmers |
 |---|---|---|---|
-| all positions (n=2,518) | 14% | **27%** | 57% |
-| 15 to 20 | 7% | **16%** | 43% |
-| 10 to 14 | 17% | **31%** | 64% |
-| 6 to 9 | 36% | **66%** | 93% |
+| Always lead the straight | **-6.4 ± 1.5** | -10.3 ± 2.1 | -2.5 ± 2.0 |
+| Never lead it | **-7.1 ± 1.4** | -6.3 ± 1.9 | -7.9 ± 2.0 |
+| Lead it exactly when DouZero would | **-1.7 ± 1.2** | -3.2 ± 1.6 | -0.1 ± 1.7 |
+| Make the search look harder at straights | -0.4 ± 1.3 | -0.1 ± 1.9 | -0.7 ± 1.8 |
 
-As the bot improved it moved towards DouZero, then stopped halfway and beat it from there. Is DouZero too eager, or do we
-have a blind spot, since search still takes its candidates from rules that like to hold straights? We don't know. If you
-find out, open an issue.
+(Moves that already win for certain were exempt.) The last row is the blind-spot test: we raised straights to the same standing
+as the rules' favourite move, and nothing measurable was gained. So for this bot DouZero's timing is too eager, mostly as
+landlord. That does not prove it is wrong for DouZero, which plays the rest of the hand differently.
+
+So when is it right? We took 2,265 recorded positions and played both choices out eight times each with the real hands:
+
+| Situation | Leading the straight, in win rate |
+|---|---|
+| 18 to 20 cards in hand | **-4.5 ± 1.8** |
+| 15 to 17 | **-2.8 ± 2.1** |
+| 10 to 14 | -0.7 ± 2.4 |
+| 9 or fewer | **+9.2 ± 8.0** |
+| It leaves at most one lone card | **+5.0 ± 4.1** |
+| It leaves five or more lone cards | **-4.7 ± 2.0** |
+| It takes cards from three or more pairs or triples | **-6.6 ± 2.2** |
+
+**The surprise: a straight nobody can beat is one to keep.** You might think a safe straight can go first. With 18 or more cards
+it cost 6.3 ± 3.7 to lead one; with 9 or fewer it gained 19.6 ± 9.0 (n=93). Our reading: it can't be beaten later either, so
+it is worth most as a guaranteed way back to the lead. We looked at about 40 groups and our own bot played the hands out, so
+trust the trend over any single row.
+
+We tried to boil this down to a rule: lead it with 9 or fewer cards, or if it leaves at most one lone card, otherwise hold. On
+3,000 fresh games that rule **lost 2.3 ± 1.2** against letting the bot think. The trend is real, but a two-line rule is not a
+substitute for reading the hand.
 
 ## How it works
 
@@ -230,6 +252,9 @@ Needs macOS or Linux, Rust, [uv](https://docs.astral.sh/uv/), git and curl. Only
 .venv/bin/python arena/ablate.py                                        # switch ideas off
 .venv/bin/python arena/behavior.py                                      # count habits
 WORKERS=12 .venv/bin/python arena/obey.py 1500 obey1 obey.jsonl        # force common advice (100 min on 12 cores)
+.venv/bin/python arena/when_straight.py match 1500 str1 match.jsonl     # force straight policies
+.venv/bin/python arena/when_straight.py fork 8 fork.jsonl               # play both choices out
+.venv/bin/python arena/when_report.py fork.jsonl                        # ...and summarise
 ```
 
 The headline match is `arena.py search douzero-adp --deals 5000 --seed final-v3` and takes hours. Results can differ

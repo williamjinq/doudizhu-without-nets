@@ -17,7 +17,7 @@ fn cfg(c: CfgT) -> Cfg {
     Cfg {
         worlds: g("worlds") as usize, cands: g("cands") as usize, endgame: g("endgame") as u8, temp: g("temp"), eps: g("eps"),
         points: g("points"), prior: g("prior"), open: g("open") as u8, noise: g("noise"), nodes: g("nodes") as usize,
-        leads: g("leads") as usize, draws: g("draws") as usize, swaps: g("swaps") as usize, sims: g("sims") as usize, cpuct: g("cpuct"), ptemp: g("ptemp"), width: g("width") as usize, ms: g("ms") as u64,
+        leads: g("leads") as usize, draws: g("draws") as usize, swaps: g("swaps") as usize, sims: g("sims") as usize, cpuct: g("cpuct"), ptemp: g("ptemp"), width: g("width") as usize, ms: g("ms") as u64, straight: g("straight") as u8,
     }
 }
 

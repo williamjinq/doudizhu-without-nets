@@ -29,7 +29,7 @@ class Code:
 
 class Search:
     """Rules + guessed hidden hands + playouts + endgame solver. Options: search:worlds=64,temp=0.5"""
-    BASE = dict(worlds=512, cands=8, endgame=16, temp=0.5, eps=0.02, points=0.4, prior=0.6, open=1, noise=0.15, nodes=2000, leads=1, draws=3, swaps=0, sims=5000, cpuct=2.0, ptemp=0.5, width=6, ms=800)
+    BASE = dict(worlds=512, cands=8, endgame=16, temp=0.5, eps=0.02, points=0.4, prior=0.6, open=1, noise=0.15, nodes=2000, leads=1, draws=3, swaps=0, sims=5000, cpuct=2.0, ptemp=0.5, width=6, straight=0, ms=800)
 
     def __init__(self, opts=""):
         import ddzbot

@@ -30,6 +30,7 @@ pub struct Cfg {
     pub cpuct: f64,     // how strongly the tree explores
     pub ptemp: f64,     // softness of the rule policy when used as tree prior
     pub width: usize,   // moves considered below the root
+    pub straight: u8,   // experiment: when leading, give this many straights the same standing as the favourite move
     pub ms: u64,        // hard CPU-time limit per move
 }
 
@@ -271,6 +272,11 @@ pub fn search(p: &Public, w: &[f64], bw: &[f64], pw: &[f64], c: &Cfg, seed: u64)
     let mut sc = scored(&v, w);
     if sc.iter().any(|x| !p.ban.contains(&x.1)) { sc.retain(|x| x.0 >= 1e7 || !p.ban.contains(&x.1)); }
     sc.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    if c.straight > 0 && total_cards(&v.last) == 0 && sc[0].0 < 1e7 {
+        let top = sc[0].0;
+        for x in sc.iter_mut().filter(|x| total_cards(&x.1) >= 5 && x.1.iter().all(|&k| k < 2)).take(c.straight as usize) { x.0 = top; }
+        sc.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    }
     if sc.len() == 1 || c.worlds == 0 || sc[0].0 >= 1e7 { return sc[0].1; }
     let pass = sc.iter().position(|x| total_cards(&x.1) == 0);
     if let Some(i) = pass { if i >= c.cands { sc.swap(i, c.cands - 1); } }
